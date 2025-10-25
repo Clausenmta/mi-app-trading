@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Riesgo y Bitácora de Trading</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+            color: #F9FAFB; /* text-gray-100 */
+        }
+        /* Estilos para inputs */
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background-color: #374151; /* bg-gray-700 */
+            border: 1px solid #4B5563; /* border-gray-600 */
+            border-radius: 0.375rem; /* rounded-md */
+            color: #FFFFFF; /* text-white */
+            line-height: 1.5;
+        }
+        .form-input::placeholder {
+            color: #9CA3AF; /* placeholder-gray-400 */
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); /* Equivalent to focus:ring-2 focus:ring-blue-500 */
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background-color: #374151; /* bg-gray-700 */
+            border: 1px solid #4B5563; /* border-gray-600 */
+            border-radius: 0.375rem; /* rounded-md */
+            color: #FFFFFF; /* text-white */
+            line-height: 1.5;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239CA3AF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem; /* Add padding for the arrow */
+        }
+        .form-select:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Estilos para outputs (solo lectura) */
+        .form-output {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background-color: #1F2937; /* bg-gray-800 */
+            border: 1px solid #374151; /* border-gray-700 */
+            border-radius: 0.375rem; /* rounded-md */
+            color: #FFFFFF; /* text-white */
+            font-weight: 500; /* font-medium */
+            display: flex;
+            align-items: center;
+        }
+        .label {
+            display: block;
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500; /* font-medium */
+            color: #D1D5DB; /* text-gray-300 */
+            margin-bottom: 0.25rem; /* mb-1 */
+        }
+        /* Estilo para la tabla */
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.75rem; /* text-xs */
+            font-weight: 500; /* font-medium */
+            color: #D1D5DB; /* text-gray-300 */
+            text-transform: uppercase;
+            letter-spacing: 0.05em; /* tracking-wider */
+            background-color: #1F2937; /* bg-gray-800 */
+        }
+        td {
+            padding: 0.75rem 1rem;
+            white-space: nowrap;
+            font-size: 0.875rem; /* text-sm */
+            color: #E5E7EB; /* text-gray-200 */
+            background-color: #374151; /* bg-gray-700 */
+        }
+        .table-input {
+            width: 100%;
+            padding: 0.25rem;
+            background-color: #4B5563; /* bg-gray-600 */
+            border: 1px solid #6B7280; /* border-gray-500 */
+            border-radius: 0.375rem; /* rounded-md */
+            color: #FFFFFF; /* text-white */
+            font-size: 0.875rem; /* text-sm */
+        }
+        .table-input::placeholder {
+            color: #9CA3AF;
+        }
+        
+        .table-select {
+            width: 100%;
+            padding: 0.25rem;
+            background-color: #4B5563; /* bg-gray-600 */
+            border: 1px solid #6B7280; /* border-gray-500 */
+            border-radius: 0.375rem; /* rounded-md */
+            color: #FFFFFF; /* text-white */
+            font-size: 0.875rem; /* text-sm */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239CA3AF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.25rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2rem; /* Add padding for the arrow */
+        }
+
+        /* Estilo para botón deshabilitado */
+        .btn-disabled {
+            background-color: #6B7280; /* bg-gray-500 */
+            cursor: not-allowed;
+        }
+        
+        /* Estilos para el modal de información */
+        #infoModalBody ul {
+            list-style-type: disc;
+            list-style-position: inside;
+            color: #9CA3AF; /* text-gray-400 */
+            font-size: 0.875rem; /* text-sm */
+            margin-top: 0.5rem; /* mt-2 */
+        }
+        #infoModalBody h4 {
+            font-weight: 600; /* font-semibold */
+            color: #E5E7EB; /* text-gray-200 */
+            margin-top: 1rem; /* mt-4 */
+        }
+
+        /* --- NUEVO: Estilos para el Modal de Chat de Gráfico --- */
+        #chartChatHistory {
+            height: 300px; /* Altura fija para el historial de chat */
+        }
+        /* Estilos para burbujas de chat */
+        .chat-bubble {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .chat-user {
+            background-color: #2563EB; /* bg-blue-600 */
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .chat-model {
+            background-color: #374151; /* bg-gray-700 */
+            color: #F9FAFB; /* text-gray-100 */
+            align-self: flex-start;
+        }
+        .chat-system {
+            background-color: #1F2937; /* bg-gray-800 */
+            color: #9CA3AF; /* text-gray-400 */
+            align-self: center;
+            font-style: italic;
+            font-size: 0.875rem;
+            width: 100%;
+            text-align: center;
+        }
+        /* Estilo para el input de archivo */
+        #chartChatFileInput {
+            width: 0.1px;
+            height: 0.1px;
+            opacity: 0;
+            overflow: hidden;
+            position: absolute;
+            z-index: -1;
+        }
+        .file-upload-label {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            background-color: #4B5563; /* bg-gray-600 */
+            color: white;
+            border-radius: 0.375rem; /* rounded-md */
+            display: inline-flex;
+            align-items: center;
+        }
+        .file-upload-label:hover {
+            background-color: #6B7280; /* bg-gray-500 */
+        }
+        #chartChatImgPreview {
+            max-height: 200px;
+            width: auto;
+            border-radius: 0.375rem;
+            border: 2px dashed #4B5563; /* border-gray-600 */
+            background-color: #1F2937; /* bg-gray-800 */
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-white flex items-center">
+                <i data-lucide="shield-half" class="w-8 h-8 mr-3 text-blue-400"></i>
+                Gestión de Riesgo y Bitácora de Trading
+            </h1>
+            <p class="text-gray-400 mt-2">Calcula el apalancamiento basado en el riesgo y registra tus operaciones.</p>
+        </header>
+
+        <!-- Contenedor principal de la calculadora y estadísticas -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Columna 1: Configuración de Cuenta y Estadísticas -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Card: Configuración de la Cuenta -->
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4 text-white">1. Configuración de la Cuenta</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="capitalTotal" class="label">Capital Total (USDT)</label>
+                            <input type="number" id="capitalTotal" class="form-input" value="600">
+                        </div>
+                        <div>
+                            <label for="riesgoMaxPorc" class="label">Riesgo Máx. por Trade (%)</label>
+                            <input type="number" id="riesgoMaxPorc" class="form-input" value="1">
+                        </div>
+                        <div>
+                            <label for="marginTrade" class="label">Margin por Trade (USDT)</label>
+                            <input type="number" id="marginTrade" class="form-input" value="120">
+                        </div>
+                        <div>
+                            <label for="comisionPorc" class="label">Comisión del Exchange (%)</label>
+                            <input type="number" id="comisionPorc" class="form-input" value="0.045" step="0.001">
+                        </div>
+                        <div>
+                            <label for="tipoComision" class="label">Tipo de Comisión</label>
+                            <select id="tipoComision" class="form-select">
+                                <option value="1">Una vía (solo al abrir/cerrar)</option>
+                                <option value="2" selected>Dos vías (abrir y cerrar)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="spreadPorc" class="label">Spread/Deslizamiento Est. (%)</label>
+                            <input type="number" id="spreadPorc" class="form-input" value="0.02" step="0.001">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Estadísticas de la Cuenta -->
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-white">Estadísticas</h2>
+                        <button id="recalcularStats" class="text-sm bg-blue-600 hover:bg-blue-700 text-white py-1 px-3 rounded-md flex items-center">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+                            Recalcular
+                        </button>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Capital Inicial:</span>
+                            <span id="statCapitalInicial" class="font-medium text-white">600.00 USDT</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Capital Actual:</span>
+                            <span id="statCapitalActual" class="font-medium text-white text-lg">600.00 USDT</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">P/L Total:</span>
+                            <span id="statPLTotal" class="font-medium text-white">0.00 USDT</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Trades Totales:</span>
+                            <span id="statTrades" class="font-medium text-white">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Win Rate:</span>
+                            <span id="statWinRate" class="font-medium text-white">N/A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 2: Calculadora de Operación -->
+            <div class="lg:col-span-2">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4 text-white">2. Calculadora de Operación</h2>
+                    
+                    <!-- Fila de Parámetros de Riesgo (Calculados) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-gray-900 p-4 rounded-md">
+                        <div>
+                            <label class="label text-blue-300">Pérdida Máx. por Trade (USDT)</label>
+                            <div id="outPerdidaMaxUSDT" class="form-output text-red-400">6.00 USDT</div>
+                        </div>
+                        <div>
+                            <label class="label text-blue-300">SL del Margin (%)</label>
+                            <div id="outSLMarginPorc" class="form-output text-red-400">5.00%</div>
+                        </div>
+                    </div>
+
+                    <!-- Fila de Inputs del Trade -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label for="inActivo" class="label">Activo</label>
+                            <input type="text" id="inActivo" class="form-input" placeholder="Ej: BTC/USDT">
+                        </div>
+                        <div>
+                            <label for="inTipo" class="label">Tipo de Operación</label>
+                            <select id="inTipo" class="form-select">
+                                <option value="LONG">LONG</option>
+                                <option value="SHORT">SHORT</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inPrecioEntrada" class="label">Precio de Entrada</label>
+                            <input type="number" id="inPrecioEntrada" class="form-input" placeholder="Ej: 60000">
+                        </div>
+                        <div>
+                            <label for="inSLGraficoPorc" class="label">SL en Gráfico (%)</label>
+                            <input type="number" id="inSLGraficoPorc" class="form-input" placeholder="Ej: 1.5">
+                        </div>
+                        <div>
+                            <label for="inTPGraficoPorc" class="label">TP en Gráfico (%)</label>
+                            <input type="number" id="inTPGraficoPorc" class="form-input" placeholder="Ej: 3.0">
+                        </div>
+                        <!-- NUEVO: Contenedor para botones de análisis -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button id="analyzeAssetBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-2 rounded-md flex items-center justify-center text-sm">
+                                ✨ Analizar Activo
+                            </button>
+                            <button id="chartChatModalOpenBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-2 rounded-md flex items-center justify-center text-sm">
+                                📈 Analizar Gráfico
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Notas y Registro -->
+                    <div class="mb-4">
+                        <label for="inNotas" class="label">Notas del Trade</label>
+                        <textarea id="inNotas" class="form-input h-20" placeholder="Ej: Entrada por confirmación en soporte..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                         <button id="generateRationaleBtn" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-md flex items-center justify-center">
+                            ✨ Generar Razón
+                        </button>
+                        <button id="registrarTrade" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md flex items-center justify-center">
+                            <i data-lucide="plus-circle" class="w-5 h-5 mr-2"></i>
+                            Registrar en Bitácora
+                        </button>
+                    </div>
+
+
+                    <!-- Fila de Resultados del Cálculo -->
+                    <h3 class="text-lg font-semibold mb-3 text-white">Resultados del Cálculo:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="label text-green-300">APALANCAMIENTO NECESARIO</label>
+                            <div id="outApalancamiento" class="form-output text-2xl text-green-400">3.33x</div>
+                        </div>
+                        <div>
+                            <label class="label">R/R Teórico (Gráfico)</label>
+                            <div id="outRRTeorico" class="form-output">2.00 : 1</div>
+                        </div>
+                        <div>
+                            <label class="label">Precio Stop Loss (SL)</label>
+                            <div id="outPrecioSL" class="form-output">59100.00</div>
+                        </div>
+                        <div>
+                            <label class="label">Precio Take Profit (TP)</label>
+                            <div id="outPrecioTP" class="form-output">61800.00</div>
+                        </div>
+                        
+                        <!-- Costos y Resultados Reales -->
+                        <div>
+                            <label class="label">Volumen Nominal (USDT)</label>
+                            <div id="outVolumen" class="form-output">400.00</div>
+                        </div>
+                        <div>
+                            <label class="label">Comisión Total (USDT)</label>
+                            <div id="outComision" class="form-output text-yellow-400">0.36</div>
+                        </div>
+                        <div>
+                            <label class="label">Pérdida Real (SL Real)</label>
+                            <div id="outPerdidaReal" class="form-output text-red-400">6.44 USDT</div>
+                        </div>
+                        <div>
+                            <label class="label">Ganancia Real (TP Real)</label>
+                            <div id="outGananciaReal" class="form-output text-green-400">11.56 USDT</div>
+                        </div>
+                        <div class="col-span-2 md:col-span-4">
+                            <label class="label">Ratio R/R Real (Después de costos)</label>
+                            <div id="outRRReal" class="form-output text-lg font-bold">1.79 : 1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 3: Bitácora de Trading -->
+        <div class="mt-8 bg-gray-800 p-6 rounded-lg shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-white">3. Bitácora de Trades</h2>
+                <button id="limpiarBitacora" class="text-sm bg-red-600 hover:bg-red-700 text-white py-1 px-3 rounded-md flex items-center">
+                    <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
+                    Limpiar Todo
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Activo</th>
+                            <th>Tipo</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>SL</th>
+                            <th>TP</th>
+                            <th>Margin</th>
+                            <th>Apalanc.</th>
+                            <th>P/L Real (USDT)</th>
+                            <th>Estado</th>
+                            <th>Notas</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradeLogBody" class="divide-y divide-gray-700">
+                        <!-- Las filas se agregarán dinámicamente aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal de Confirmación (para borrar) -->
+    <div id="confirmModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-sm">
+            <h3 class="text-lg font-medium text-white mb-4" id="modalTitle">Confirmar Acción</h3>
+            <p class="text-gray-300 mb-6" id="modalMessage">¿Estás seguro de que deseas borrar TODOS los trades? Esta acción no se puede deshacer.</p>
+            <div class="flex justify-end space-x-3">
+                <button id="modalCancelBtn" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-md">
+                    Cancelar
+                </button>
+                <button id="modalConfirmBtn" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md">
+                    Confirmar Borrado
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Información (para Gemini) -->
+    <div id="infoModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-lg">
+            <h3 class="text-lg font-medium text-white mb-4" id="infoModalTitle">Análisis del Activo</h3>
+            <div class="text-gray-300 mb-6 max-h-60 overflow-y-auto" id="infoModalBody">
+                Cargando...
+            </div>
+            <div class="flex justify-end">
+                <button id="infoModalCloseBtn" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-md">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NUEVO: Modal de Chat de Gráfico -->
+    <div id="chartChatModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-2xl flex flex-col" style="height: 90vh;">
+            <h3 class="text-lg font-medium text-white mb-4">Análisis de Gráfico con IA</h3>
+            
+            <!-- Contenedor del Chat y la Imagen -->
+            <div class="flex-grow flex flex-col md:flex-row gap-4 overflow-hidden mb-4">
+                
+                <!-- Columna de Chat -->
+                <div class="flex-1 flex flex-col">
+                    <div id="chartChatHistory" class="flex-grow bg-gray-900 rounded-md p-3 overflow-y-auto flex flex-col space-y-2 mb-2">
+                        <!-- Historial de chat se renderiza aquí -->
+                        <div class="chat-bubble chat-system">Sube una captura de tu gráfico para empezar.</div>
+                    </div>
+                    <!-- Input de Chat -->
+                    <div class="flex gap-2">
+                        <input type="text" id="chartChatInput" class="form-input flex-grow" placeholder="Escribe tu análisis...">
+                        <button id="chartChatSendBtn" class="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-md">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna de Imagen y Acciones -->
+                <div class="w-full md:w-1/3 flex flex-col gap-4">
+                    <!-- Preview de Imagen -->
+                    <img id="chartChatImgPreview" src="" alt="Vista previa del gráfico" class="w-full hidden">
+                    
+                    <!-- Input de Archivo -->
+                    <input type="file" id="chartChatFileInput" accept="image/*">
+                    <label for="chartChatFileInput" class="file-upload-label justify-center">
+                        <i data-lucide="upload" class="w-4 h-4 mr-2"></i>
+                        Cargar Imagen
+                    </label>
+
+                    <!-- Botón de Preparar Operación -->
+                    <button id="chartChatPrepareBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md flex items-center justify-center">
+                        <i data-lucide="settings-2" class="w-5 h-5 mr-2"></i>
+                        Preparar Operación
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Botón de Cerrar Modal -->
+            <div class="flex justify-end">
+                <button id="chartChatModalCloseBtn" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-md">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // --- Selectores de Configuración ---
+        const capitalTotalEl = document.getElementById('capitalTotal');
+        const riesgoMaxPorcEl = document.getElementById('riesgoMaxPorc');
+        const marginTradeEl = document.getElementById('marginTrade');
+        const comisionPorcEl = document.getElementById('comisionPorc');
+        const tipoComisionEl = document.getElementById('tipoComision');
+        const spreadPorcEl = document.getElementById('spreadPorc');
+        
+        // --- Selectores de Calculadora (Inputs) ---
+        const inActivoEl = document.getElementById('inActivo');
+        const inTipoEl = document.getElementById('inTipo');
+        const inPrecioEntradaEl = document.getElementById('inPrecioEntrada');
+        const inSLGraficoPorcEl = document.getElementById('inSLGraficoPorc');
+        const inTPGraficoPorcEl = document.getElementById('inTPGraficoPorc');
+        const inNotasEl = document.getElementById('inNotas');
+        
+        // --- Selectores de Calculadora (Outputs) ---
+        const outPerdidaMaxUSDTEl = document.getElementById('outPerdidaMaxUSDT');
+        const outSLMarginPorcEl = document.getElementById('outSLMarginPorc');
+        const outApalancamientoEl = document.getElementById('outApalancamiento');
+        const outRRTeoricoEl = document.getElementById('outRRTeorico');
+        const outPrecioSLEl = document.getElementById('outPrecioSL');
+        const outPrecioTPEl = document.getElementById('outPrecioTP'); 
+        const outVolumenEl = document.getElementById('outVolumen');
+        const outComisionEl = document.getElementById('outComision');
+        const outPerdidaRealEl = document.getElementById('outPerdidaReal');
+        const outGananciaRealEl = document.getElementById('outGananciaReal');
+        const outRRRealEl = document.getElementById('outRRReal');
+        
+        // --- Selectores de Bitácora y Estadísticas ---
+        const tradeLogBodyEl = document.getElementById('tradeLogBody');
+        const statCapitalInicialEl = document.getElementById('statCapitalInicial');
+        const statCapitalActualEl = document.getElementById('statCapitalActual');
+        const statPLTotalEl = document.getElementById('statPLTotal');
+        const statTradesEl = document.getElementById('statTrades');
+        const statWinRateEl = document.getElementById('statWinRate');
+        
+        // --- Botones ---
+        const registrarTradeBtn = document.getElementById('registrarTrade');
+        const limpiarBitacoraBtn = document.getElementById('limpiarBitacora');
+        const recalcularStatsBtn = document.getElementById('recalcularStats');
+        const analyzeAssetBtn = document.getElementById('analyzeAssetBtn'); 
+        const generateRationaleBtn = document.getElementById('generateRationaleBtn'); 
+        
+        // --- Modales ---
+        const confirmModal = document.getElementById('confirmModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        const modalMessage = document.getElementById('modalMessage');
+
+        const infoModal = document.getElementById('infoModal');
+        const infoModalTitle = document.getElementById('infoModalTitle');
+        const infoModalBody = document.getElementById('infoModalBody');
+        const infoModalCloseBtn = document.getElementById('infoModalCloseBtn');
+
+        const chartChatModal = document.getElementById('chartChatModal');
+        const chartChatModalOpenBtn = document.getElementById('chartChatModalOpenBtn');
+        const chartChatModalCloseBtn = document.getElementById('chartChatModalCloseBtn');
+        const chartChatHistoryEl = document.getElementById('chartChatHistory');
+        const chartChatInput = document.getElementById('chartChatInput');
+        const chartChatSendBtn = document.getElementById('chartChatSendBtn');
+        const chartChatFileInput = document.getElementById('chartChatFileInput');
+        const chartChatImgPreview = document.getElementById('chartChatImgPreview');
+        const chartChatPrepareBtn = document.getElementById('chartChatPrepareBtn');
+
+        // Almacenamiento
+        let tradeLog = [];
+        let onConfirmAction = null; 
+        let chartChatHistory = []; 
+        let currentChartBase64 = null; 
+        
+        // Schema para extracción de JSON
+        const tradeParamsSchema = {
+            type: "OBJECT",
+            properties: {
+                "activo": { "type": "STRING" },
+                "tipo": { "type": "STRING", "enum": ["LONG", "SHORT"] },
+                "precioEntrada": { "type": "NUMBER" },
+                "slPorcentaje": { "type": "NUMBER" },
+                "tpPorcentaje": { "type": "NUMBER" }
+            },
+            required: ["activo", "tipo", "precioEntrada", "slPorcentaje", "tpPorcentaje"]
+        };
+
+
+        // --- LÓGICA DE LA API DE GEMINI (MODIFICADA PARA LOVABLE) ---
+
+        // Función sleep para backoff exponencial
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        /**
+         * Llama a la API de Gemini a través del proxy de Lovable
+         * @param {Array<Object>} contents El payload de contenidos
+         * @param {boolean} useGrounding Usar Google Search grounding
+         * @param {Object} generationConfig Configuración de generación (para JSON)
+         * @param {number} maxRetries Número de reintentos
+         * @returns {Promise<{text: string, sources: Array<{uri: string, title: string}>}>}
+         */
+        async function callGeminiModel(contents, useGrounding = false, generationConfig = null, maxRetries = 3) {
+            // ¡CAMBIO CLAVE! Llama a nuestro proxy en lugar de a Google.
+            const apiUrl = '/api/gemini'; // Esta es la API Route de Lovable
+
+            // El payload que se envía al proxy ES el payload que iba a Google
+            const payload = { contents };
+
+            if (useGrounding) {
+                payload.tools = [{ "google_search": {} }];
+            }
+            if (generationConfig) {
+                payload.generationConfig = generationConfig;
+            }
+
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload) // Enviar el payload completo
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`Error de API (${response.status}): ${errorData.error || response.statusText}`);
+                    }
+
+                    const result = await response.json(); // Nuestro proxy devuelve el JSON de Google
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        const text = candidate.content.parts[0].text;
+                        let sources = [];
+                        
+                        if (useGrounding && candidate.groundingMetadata?.groundingAttributions) {
+                            sources = candidate.groundingMetadata.groundingAttributions
+                                .map(attr => ({
+                                    uri: attr.web?.uri,
+                                    title: attr.web?.title,
+                                }))
+                                .filter(source => source.uri && source.title);
+                        }
+                        
+                        return { text, sources };
+                    } else {
+                        // Manejo de respuesta vacía (filtros de seguridad, etc.)
+                        if (candidate && candidate.finishReason === 'SAFETY') {
+                           return { text: "No se pudo generar una respuesta debido a la configuración de seguridad.", sources: [] };
+                        }
+                        throw new Error("Respuesta inesperada o vacía de la API.");
+                    }
+                
+                } catch (error) {
+                    console.error(`Intento ${attempt + 1} fallido:`, error);
+                    if (attempt < maxRetries - 1) {
+                        await sleep(Math.pow(2, attempt) * 1000); // Backoff: 1s, 2s, 4s
+                    } else {
+                        return { text: `Error: No se pudo obtener respuesta de la IA. (${error.message})`, sources: [] };
+                    }
+                }
+            }
+            return { text: "Error: No se pudo obtener respuesta de la IA.", sources: [] };
+        }
+
+        /**
+         * Wrapper de API para prompts de texto simples (la función original)
+         */
+        async function callGemini(prompt, useGrounding = false) {
+            const contents = [{ role: "user", parts: [{ text: prompt }] }];
+            return await callGeminiModel(contents, useGrounding);
+        }
+
+        // Funciones del Modal de Información
+        function showInfoModal(title, content) {
+            infoModalTitle.textContent = title;
+            infoModalBody.innerHTML = content;
+            infoModal.classList.remove('hidden');
+        }
+        function hideInfoModal() {
+            infoModal.classList.add('hidden');
+        }
+
+        // --- Funciones del Modal de Chat de Gráfico ---
+        
+        function showChartChatModal() {
+            chartChatModal.classList.remove('hidden');
+        }
+
+        function hideChartChatModal() {
+            chartChatModal.classList.add('hidden');
+            // Limpiar el estado al cerrar
+            chartChatHistory = [];
+            currentChartBase64 = null;
+            chartChatImgPreview.src = "";
+            chartChatImgPreview.classList.add('hidden');
+            chartChatInput.value = "";
+            renderChartChatHistory(); // Para mostrar el mensaje inicial
+        }
+        
+        // Renderiza el historial de chat en la UI
+        function renderChartChatHistory() {
+            chartChatHistoryEl.innerHTML = '';
+            if (chartChatHistory.length === 0) {
+                 chartChatHistoryEl.innerHTML = '<div class="chat-bubble chat-system">Sube una captura de tu gráfico para empezar.</div>';
+                 return;
+            }
+            chartChatHistory.forEach(msg => {
+                const bubble = document.createElement('div');
+                bubble.classList.add('chat-bubble');
+                bubble.classList.add(msg.role === 'user' ? 'chat-user' : (msg.role === 'model' ? 'chat-model' : 'chat-system'));
+                bubble.textContent = msg.text;
+                chartChatHistoryEl.appendChild(bubble);
+            });
+            // Scroll al final
+            chartChatHistoryEl.scrollTop = chartChatHistoryEl.scrollHeight;
+        }
+
+        // Añade un mensaje al historial y lo renderiza
+        function addToChartChat(role, text) {
+            chartChatHistory.push({ role, text });
+            renderChartChatHistory();
+        }
+
+        // Mapea el historial simple al formato de la API
+        function mapHistoryToApi(history) {
+            return history
+                .filter(msg => msg.role === 'user' || msg.role === 'model') // Solo enviar mensajes de usuario y modelo
+                .map(msg => ({
+                    role: msg.role,
+                    parts: [{ text: msg.text }]
+                }));
+        }
+
+        // Maneja la carga de la imagen
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file || !file.type.startsWith('image/')) {
+                addToChartChat('system', 'Error: Por favor, sube un archivo de imagen válido.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentChartBase64 = reader.result;
+                chartChatImgPreview.src = currentChartBase64;
+                chartChatImgPreview.classList.remove('hidden');
+                addToChartChat('system', 'Imagen cargada. Ahora, ¿qué análisis deseas realizar?');
+            };
+            reader.onerror = () => {
+                addToChartChat('system', 'Error al leer el archivo.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Maneja el envío de mensajes de chat
+        async function handleChartChatSend() {
+            const prompt = chartChatInput.value.trim();
+            if (!prompt) return;
+
+            addToChartChat('user', prompt);
+            chartChatInput.value = "";
+            addToChartChat('system', 'Analizando...'); // Indicador de carga
+
+            const userMessage = {
+                role: "user",
+                parts: [{ text: prompt }]
+            };
+
+            // Adjuntar la imagen si existe y es el primer mensaje
+            if (currentChartBase64) {
+                userMessage.parts.push({
+                    inlineData: {
+                        mimeType: currentChartBase64.match(/data:(.*);/)[1], // Extrae mimeType
+                        data: currentChartBase64.split(',')[1] // Quita el prefijo
+                    }
+                });
+                // Consumir la imagen
+                currentChartBase64 = null; 
+            }
+
+            // Construir el payload de contenidos
+            // Mapeamos el historial y *quitamos* el último mensaje de usuario (que estamos a punto de enviar)
+            const apiHistory = mapHistoryToApi(chartChatHistory.slice(0, -1)); 
+            const contents = apiHistory.concat(userMessage);
+
+            const { text } = await callGeminiModel(contents, false);
+            
+            // Reemplazar el mensaje de "Analizando..."
+            chartChatHistory.pop();
+            addToChartChat('model', text);
+        }
+
+        // Maneja la extracción de parámetros
+        async function handlePrepareOperation() {
+            if (chartChatHistory.length === 0) {
+                // No usar alert, usar el modal de info
+                showInfoModal("Error", "Por favor, primero analiza un gráfico e interactúa con el chat.");
+                return;
+            }
+
+            addToChartChat('system', 'Extrayendo parámetros del trade...');
+            chartChatPrepareBtn.disabled = true;
+
+            const finalPrompt = `Basado en toda nuestra conversación, extrae los parámetros clave del trade. Responde ÚNICAMENTE con el objeto JSON.
+Los parámetros son: activo (string, ej: "BTC/USDT"), tipo (string, "LONG" o "SHORT"), precioEntrada (number), slPorcentaje (number, ej: 1.5 para 1.5%), tpPorcentaje (number, ej: 3.0 para 3%).`;
+
+            const userMessage = { role: "user", parts: [{ text: finalPrompt }] };
+            const apiHistory = mapHistoryToApi(chartChatHistory); // Usar todo el historial
+            const contents = apiHistory.concat(userMessage);
+
+            const generationConfig = {
+                responseMimeType: "application/json",
+                responseSchema: tradeParamsSchema
+            };
+
+            const { text: jsonText } = await callGeminiModel(contents, false, generationConfig);
+
+            try {
+                const params = JSON.parse(jsonText);
+                
+                // Rellenar la calculadora
+                if(params.activo) inActivoEl.value = params.activo;
+                if(params.tipo) inTipoEl.value = params.tipo;
+                if(params.precioEntrada) inPrecioEntradaEl.value = params.precioEntrada;
+                if(params.slPorcentaje) inSLGraficoPorcEl.value = params.slPorcentaje;
+                if(params.tpPorcentaje) inTPGraficoPorcEl.value = params.tpPorcentaje;
+
+                // Cerrar modal y recalcular
+                hideChartChatModal();
+                calcularTodo();
+
+            } catch (error) {
+                console.error("Error al parsear JSON:", error, jsonText);
+                addToChartChat('system', 'Error: No se pudieron extraer los parámetros. Intenta ser más específico en el chat sobre los 5 valores requeridos.');
+            } finally {
+                chartChatPrepareBtn.disabled = false;
+            }
+        }
+
+
+        // Handler para "Analizar Activo" (usando el wrapper simple)
+        async function handleAnalyzeAsset() {
+            const activo = inActivoEl.value.trim();
+            if (!activo) {
+                showInfoModal("Error", "Por favor, ingresa un activo (ej: BTC/USDT) para analizar.");
+                return;
+            }
+
+            analyzeAssetBtn.disabled = true;
+            analyzeAssetBtn.classList.add('btn-disabled');
+            analyzeAssetBtn.innerHTML = 'Analizando...';
+            showInfoModal(`Análisis de ${activo}`, "Buscando información de mercado más reciente...");
+
+            const prompt = `Actúa como un analista de mercado senior objetivo. Realiza una búsqueda en Google sobre la situación actual de ${activo}.
+Prioriza la información de fuentes financieras de alta reputación como Bloomberg, Reuters, e Investing si están disponibles.
+Proporciona un análisis conciso y equilibrado que incluya:
+1.  **Sentimiento General:** ¿Es alcista, bajista o neutral?
+2.  **Catalizadores Positivos:** 1-2 factores clave recientes que impulsan el precio.
+3.  **Riesgos/Factores Negativos:** 1-2 riesgos clave recientes que presionan el precio.
+Sintetiza la información de las últimas 24-48 horas si es posible.`;
+            
+            const { text, sources } = await callGemini(prompt, true);
+
+            let sourcesHtml = '';
+            if (sources.length > 0) {
+                sourcesHtml = '<h4>Fuentes:</h4><ul>' + 
+                              sources.map(s => `<li><a href="${s.uri}" target="_blank" class="text-blue-400 hover:underline">${s.title}</a></li>`).join('') +
+                              '</ul>';
+            }
+            
+            showInfoModal(`Análisis de ${activo}`, text.replace(/\n/g, '<br>') + sourcesHtml);
+            
+            analyzeAssetBtn.disabled = false;
+            analyzeAssetBtn.classList.remove('btn-disabled');
+            analyzeAssetBtn.innerHTML = '✨ Analizar Activo';
+        }
+
+        // Handler para "Generar Razón" (usando el wrapper simple)
+        async function handleGenerateRationale() {
+            generateRationaleBtn.disabled = true;
+            generateRationaleBtn.classList.add('btn-disabled');
+            generateRationaleBtn.innerHTML = 'Generando...';
+            
+            // Forzar recálculo para asegurar datos frescos
+            calcularTodo(); 
+            
+            const prompt = `Eres un trader profesional. Escribe una breve nota de bitácora (máx 3 líneas) para la siguiente operación: ${inTipoEl.value} en ${inActivoEl.value || 'activo'} con entrada en ${inPrecioEntradaEl.value || 'N/A'}, SL en ${outPrecioSLEl.textContent} y TP en ${outPrecioTPEl.textContent}. Enfócate en la gestión de riesgo y el ratio R/R de ${outRRRealEl.textContent}.`;
+            
+            const { text } = await callGemini(prompt, false); // Usa el wrapper simple
+            
+            inNotasEl.value = text;
+            
+            generateRationaleBtn.disabled = false;
+            generateRationaleBtn.classList.remove('btn-disabled');
+            generateRationaleBtn.innerHTML = '✨ Generar Razón';
+        }
+
+
+        // --- LÓGICA PRINCIPAL DE LA CALCULADORA ---
+
+        function calcularTodo() {
+            // Obtener valores de configuración
+            const capitalTotal = parseFloat(capitalTotalEl.value) || 0;
+            const riesgoMaxPorc = (parseFloat(riesgoMaxPorcEl.value) || 0) / 100;
+            const marginTrade = parseFloat(marginTradeEl.value) || 0;
+            const comisionPorc = (parseFloat(comisionPorcEl.value) || 0) / 100;
+            const tipoComision = parseInt(tipoComisionEl.value) || 1;
+            const spreadPorc = (parseFloat(spreadPorcEl.value) || 0) / 100;
+            
+            // Obtener valores del trade
+            const tipo = inTipoEl.value;
+            const precioEntrada = parseFloat(inPrecioEntradaEl.value) || 0;
+            const slGraficoPorc = (parseFloat(inSLGraficoPorcEl.value) || 0) / 100;
+            const tpGraficoPorc = (parseFloat(inTPGraficoPorcEl.value) || 0) / 100;
+
+            // 1. Calcular Pérdida Máx. (USDT) y SL del Margin (%)
+            const perdidaMaxUSDT = capitalTotal * riesgoMaxPorc;
+            const slMarginPorc = marginTrade > 0 ? (perdidaMaxUSDT / marginTrade) : 0;
+            
+            outPerdidaMaxUSDTEl.textContent = `${perdidaMaxUSDT.toFixed(2)} USDT`;
+            outSLMarginPorcEl.textContent = `${(slMarginPorc * 100).toFixed(2)}%`;
+
+            // 2. Calcular Apalancamiento Necesario
+            const apalancamiento = slGraficoPorc > 0 ? (slMarginPorc / slGraficoPorc) : 0;
+            outApalancamientoEl.textContent = `${apalancamiento.toFixed(2)}x`;
+
+            // 3. Calcular R/R Teórico
+            const rrTeorico = slGraficoPorc > 0 ? (tpGraficoPorc / slGraficoPorc) : 0;
+            outRRTeoricoEl.textContent = `${rrTeorico.toFixed(2)} : 1`;
+
+            // 4. Calcular Precios de SL y TP
+            let precioSL = 0;
+            let precioTP = 0;
+            if (tipo === 'LONG') {
+                precioSL = precioEntrada * (1 - slGraficoPorc);
+                precioTP = precioEntrada * (1 + tpGraficoPorc);
+            } else { // SHORT
+                precioSL = precioEntrada * (1 + slGraficoPorc);
+                precioTP = precioEntrada * (1 - tpGraficoPorc);
+            }
+            // Determinar decimales basado en el precio de entrada
+            const decimales = (precioEntrada.toString().split('.')[1] || '').length;
+            outPrecioSLEl.textContent = precioSL.toFixed(decimales);
+            outPrecioTPEl.textContent = precioTP.toFixed(decimales);
+
+            // 5. Calcular Volumen y Costos
+            const volumenNominal = marginTrade * apalancamiento;
+            const comisionTotal = volumenNominal * comisionPorc * tipoComision;
+            
+            outVolumenEl.textContent = volumenNominal.toFixed(2);
+            outComisionEl.textContent = comisionTotal.toFixed(2);
+
+            // 6. Calcular Pérdida y Ganancia Reales
+            // Pérdida teórica (debería ser igual a perdidaMaxUSDT)
+            const perdidaTeorica = marginTrade * slGraficoPorc * apalancamiento;
+            // Ganancia teórica
+            const gananciaTeorica = marginTrade * tpGraficoPorc * apalancamiento;
+            // Impacto del spread (se suma a la pérdida, se resta a la ganancia)
+            const impactoSpread = volumenNominal * spreadPorc;
+
+            const perdidaReal = perdidaTeorica + comisionTotal + impactoSpread;
+            const gananciaReal = gananciaTeorica - comisionTotal - impactoSpread;
+
+            outPerdidaRealEl.textContent = `${perdidaReal.toFixed(2)} USDT`;
+            outGananciaRealEl.textContent = `${gananciaReal.toFixed(2)} USDT`;
+
+            // 7. Calcular R/R Real
+            const rrReal = perdidaReal > 0 ? (gananciaReal / perdidaReal) : 0;
+            outRRRealEl.textContent = `${rrReal.toFixed(2)} : 1`;
+        }
+
+        // --- LÓGICA DE LA BITÁCORA ---
+
+        function registrarTrade() {
+            // Forzar recálculo para asegurar datos frescos
+            calcularTodo();
+
+            const trade = {
+                id: Date.now(),
+                fecha: new Date().toLocaleString('es-ES'),
+                activo: inActivoEl.value,
+                tipo: inTipoEl.value,
+                entrada: parseFloat(inPrecioEntradaEl.value) || 0,
+                salida: 0, // Se actualizará al cerrar
+                sl: parseFloat(outPrecioSLEl.textContent),
+                tp: parseFloat(outPrecioTPEl.textContent),
+                margin: parseFloat(marginTradeEl.value) || 0,
+                apalancamiento: parseFloat(outApalancamientoEl.textContent) || 0,
+                plReal: 0, // Se actualizará al cerrar
+                gananciaPotencial: parseFloat(outGananciaRealEl.textContent) || 0,
+                perdidaPotencial: parseFloat(outPerdidaRealEl.textContent) || 0,
+                estado: 'Abierta', // Abierta, Ganada, Perdida, Cerrada
+                notas: inNotasEl.value
+            };
+            
+            tradeLog.push(trade);
+            guardarDatos();
+            renderizarBitacora();
+            calcularEstadisticas();
+            
+            // Limpiar campos de entrada
+            inActivoEl.value = '';
+            inPrecioEntradaEl.value = '';
+            inSLGraficoPorcEl.value = '';
+            inTPGraficoPorcEl.value = '';
+            inNotasEl.value = '';
+        }
+
+        function renderizarBitacora() {
+            tradeLogBodyEl.innerHTML = ''; // Limpiar tabla
+            
+            if (tradeLog.length === 0) {
+                tradeLogBodyEl.innerHTML = `<tr><td colspan="13" class="text-center text-gray-400 py-4">No hay trades registrados.</td></tr>`;
+                return;
+            }
+
+            tradeLog.slice().reverse().forEach(trade => { // Mostrar más nuevos primero
+                const row = document.createElement('tr');
+                row.className = `border-b border-gray-700 ${trade.estado === 'Abierta' ? 'bg-gray-700' : 'bg-gray-700'}`;
+                
+                let plHtml = '';
+                if (trade.estado === 'Ganada') {
+                    plHtml = `<span class="font-medium text-green-400">${trade.plReal.toFixed(2)}</span>`;
+                } else if (trade.estado === 'Perdida') {
+                    plHtml = `<span class="font-medium text-red-400">${trade.plReal.toFixed(2)}</span>`;
+                } else if (trade.estado === 'Cerrada') {
+                     plHtml = `<span class="font-medium text-gray-300">${trade.plReal.toFixed(2)}</span>`;
+                } else {
+                    plHtml = 'N/A';
+                }
+                
+                let estadoHtml = '';
+                if (trade.estado === 'Abierta') {
+                    estadoHtml = `
+                        <input type="number" class="table-input w-28" placeholder="Precio Salida" data-id="${trade.id}" data-action="setSalida">
+                        <button class="text-xs bg-green-600 hover:bg-green-700 text-white py-1 px-2 rounded-md ml-1" data-id="${trade.id}" data-action="cerrarTP">TP</button>
+                        <button class="text-xs bg-red-600 hover:bg-red-700 text-white py-1 px-2 rounded-md ml-1" data-id="${trade.id}" data-action="cerrarSL">SL</button>
+                    `;
+                } else {
+                    estadoHtml = `<span class="font-medium ${
+                        trade.estado === 'Ganada' ? 'text-green-400' : 
+                        trade.estado === 'Perdida' ? 'text-red-400' : 'text-gray-300'
+                    }">${trade.estado}</span>`;
+                }
+
+                row.innerHTML = `
+                    <td class="text-xs text-gray-400">${trade.fecha}</td>
+                    <td>${trade.activo}</td>
+                    <td>
+                        <span class="font-medium ${trade.tipo === 'LONG' ? 'text-green-400' : 'text-red-400'}">
+                            ${trade.tipo}
+                        </span>
+                    </td>
+                    <td>${trade.entrada}</td>
+                    <td>${trade.estado === 'Abierta' ? 'N/A' : trade.salida}</td>
+                    <td>${trade.sl}</td>
+                    <td>${trade.tp}</td>
+                    <td>${trade.margin.toFixed(2)}</td>
+                    <td>${trade.apalancamiento.toFixed(2)}x</td>
+                    <td>${plHtml}</td>
+                    <td>${estadoHtml}</td>
+                    <td class="text-xs text-gray-400 whitespace-normal" style="min-width: 150px;">${trade.notas || ''}</td>
+                    <td>
+                        <button class="text-red-400 hover:text-red-300" data-id="${trade.id}" data-action="borrar">
+                            <i data-lucide="x-circle" class="w-5 h-5"></i>
+                        </button>
+                    </td>
+                `;
+                tradeLogBodyEl.appendChild(row);
+            });
+            
+            // Re-inicializar iconos
+            lucide.createIcons();
+        }
+
+        function manejarAccionBitacora(e) {
+            const target = e.target.closest('button, input');
+            if (!target) return;
+            
+            const id = target.dataset.id;
+            const action = target.dataset.action;
+            
+            if (!id || !action) return;
+            
+            const tradeId = parseInt(id);
+            
+            if (action === 'borrar') {
+                borrarTrade(tradeId);
+            } else if (action === 'cerrarTP') {
+                cerrarTrade(tradeId, 'Ganada');
+            } else if (action === 'cerrarSL') {
+                cerrarTrade(tradeId, 'Perdida');
+            } else if (action === 'setSalida' && target.tagName === 'INPUT') {
+                // Actualizar al presionar Enter
+                target.addEventListener('keydown', (keyEvent) => {
+                    if (keyEvent.key === 'Enter') {
+                        const precioSalida = parseFloat(target.value);
+                        if (!isNaN(precioSalida)) {
+                            cerrarTrade(tradeId, 'Cerrada', precioSalida);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function cerrarTrade(id, estado, precioSalida = null) {
+            const trade = tradeLog.find(t => t.id === id);
+            if (!trade || trade.estado !== 'Abierta') return;
+            
+            trade.estado = estado;
+            
+            if (estado === 'Ganada') {
+                trade.salida = trade.tp;
+                trade.plReal = trade.gananciaPotencial;
+            } else if (estado === 'Perdida') {
+                trade.salida = trade.sl;
+                trade.plReal = -trade.perdidaPotencial; // Pérdida es negativa
+            } else if (estado === 'Cerrada' && precioSalida !== null) {
+                trade.salida = precioSalida;
+                // Calcular P/L real basado en el precio de salida manual
+                // (Ganancia/Pérdida % del margin) * Apalancamiento * Margin
+                const percMovimiento = (trade.salida - trade.entrada) / trade.entrada;
+                const plTeorico = (trade.tipo === 'LONG' ? percMovimiento : -percMovimiento) * trade.apalancamiento * trade.margin;
+                
+                // Asumir costos proporcionales (simplificación)
+                const costos = trade.perdidaPotencial - (trade.margin * (trade.sl - trade.entrada) / trade.entrada * trade.apalancamiento);
+                trade.plReal = plTeorico - costos;
+            } else {
+                return; // No hacer nada si es 'Cerrada' sin precio
+            }
+            
+            guardarDatos();
+            renderizarBitacora();
+            calcularEstadisticas();
+        }
+        
+        function borrarTrade(id) {
+            tradeLog = tradeLog.filter(t => t.id !== id);
+            guardarDatos();
+            renderizarBitacora();
+            calcularEstadisticas();
+        }
+
+        function limpiarBitacora() {
+            // Usar el modal
+            showConfirmModal("Limpiar Bitácora", "¿Estás seguro de que deseas borrar TODOS los trades? Esta acción no se puede deshacer.", () => {
+                tradeLog = [];
+                guardarDatos();
+                renderizarBitacora();
+                calcularEstadisticas();
+            });
+        }
+        
+        // --- LÓGICA DE ESTADÍSTICAS ---
+
+        function calcularEstadisticas() {
+            const capitalInicial = parseFloat(capitalTotalEl.value) || 0;
+            
+            const tradesCerrados = tradeLog.filter(t => t.estado !== 'Abierta');
+            const tradesGanados = tradesCerrados.filter(t => t.plReal > 0);
+            
+            const plTotal = tradesCerrados.reduce((sum, t) => sum + t.plReal, 0);
+            const capitalActual = capitalInicial + plTotal;
+            const winRate = tradesCerrados.length > 0 ? (tradesGanados.length / tradesCerrados.length) * 100 : 0;
+            
+            statCapitalInicialEl.textContent = `${capitalInicial.toFixed(2)} USDT`;
+            statCapitalActualEl.textContent = `${capitalActual.toFixed(2)} USDT`;
+            statPLTotalEl.textContent = `${plTotal.toFixed(2)} USDT`;
+            statTradesEl.textContent = tradeLog.length.toString();
+            statWinRateEl.textContent = tradesCerrados.length > 0 ? `${winRate.toFixed(1)}%` : 'N/A';
+            
+            // Actualizar capital total en configuración para próximos cálculos
+            capitalTotalEl.value = capitalActual.toFixed(2);
+            calcularTodo(); // Recalcular con nuevo capital
+        }
+        
+        // --- LÓGICA DE MODALES ---
+        
+        function showConfirmModal(title, message, onConfirm) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            onConfirmAction = onConfirm;
+            confirmModal.classList.remove('hidden');
+        }
+        
+        function hideConfirmModal() {
+            confirmModal.classList.add('hidden');
+            onConfirmAction = null;
+        }
+        
+        modalCancelBtn.addEventListener('click', hideConfirmModal);
+        modalConfirmBtn.addEventListener('click', () => {
+            if (onConfirmAction) {
+                onConfirmAction();
+            }
+            hideConfirmModal();
+        });
+
+
+        // --- LÓGICA DE PERSISTENCIA (LocalStorage) ---
+        
+        function guardarDatos() {
+            const data = {
+                config: {
+                    capitalTotal: capitalTotalEl.value,
+                    riesgoMaxPorc: riesgoMaxPorcEl.value,
+                    marginTrade: marginTradeEl.value,
+                    comisionPorc: comisionPorcEl.value,
+                    tipoComision: tipoComisionEl.value,
+                    spreadPorc: spreadPorcEl.value
+                },
+                log: tradeLog
+            };
+            localStorage.setItem('tradingRiskManagerData', JSON.stringify(data));
+        }
+
+        function cargarDatos() {
+            const dataStr = localStorage.getItem('tradingRiskManagerData');
+            if (dataStr) {
+                const data = JSON.parse(dataStr);
+                
+                if (data.config) {
+                    capitalTotalEl.value = data.config.capitalTotal || '600';
+                    riesgoMaxPorcEl.value = data.config.riesgoMaxPorc || '1';
+                    marginTradeEl.value = data.config.marginTrade || '120';
+                    comisionPorcEl.value = data.config.comisionPorc || '0.045';
+                    tipoComisionEl.value = data.config.tipoComision || '2';
+                    spreadPorcEl.value = data.config.spreadPorc || '0.02';
+                }
+                
+                if (data.log) {
+                    tradeLog = data.log;
+                }
+            }
+            
+            // Renderizar y calcular al cargar
+            calcularTodo();
+            renderizarBitacora();
+            calcularEstadisticas();
+        }
+        
+        // --- INICIALIZACIÓN ---
+        
+        // Cargar datos al iniciar
+        cargarDatos();
+
+        // Listeners para recálculo automático
+        const inputsCalculadora = [
+            capitalTotalEl, riesgoMaxPorcEl, marginTradeEl, comisionPorcEl, tipoComisionEl, spreadPorcEl,
+            inTipoEl, inPrecioEntradaEl, inSLGraficoPorcEl, inTPGraficoPorcEl
+        ];
+        
+        inputsCalculadora.forEach(input => {
+            input.addEventListener('input', calcularTodo);
+        });
+
+        // Listeners para botones
+        registrarTradeBtn.addEventListener('click', registrarTrade);
+        recalcularStatsBtn.addEventListener('click', calcularEstadisticas);
+        limpiarBitacoraBtn.addEventListener('click', limpiarBitacora);
+        
+        // Listeners para botones Gemini
+        analyzeAssetBtn.addEventListener('click', handleAnalyzeAsset);
+        generateRationaleBtn.addEventListener('click', handleGenerateRationale);
+        
+        // Listeners para Modal de Chat de Gráfico
+        chartChatModalOpenBtn.addEventListener('click', showChartChatModal);
+        chartChatModalCloseBtn.addEventListener('click', hideChartChatModal);
+        chartChatFileInput.addEventListener('change', handleImageUpload);
+        chartChatSendBtn.addEventListener('click', handleChartChatSend);
+        chartChatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleChartChatSend();
+        });
+        chartChatPrepareBtn.addEventListener('click', handlePrepareOperation);
+
+        // Listener para guardar configuración al cambiar
+        const inputsConfig = [capitalTotalEl, riesgoMaxPorcEl, marginTradeEl, comisionPorcEl, tipoComisionEl, spreadPorcEl];
+        inputsConfig.forEach(input => {
+            input.addEventListener('change', guardarDatos); // Guardar solo al finalizar el cambio
+        });
+        
+        // Listener para acciones de la bitácora
+        tradeLogBodyEl.addEventListener('click', manejarAccionBitacora);
+        tradeLogBodyEl.addEventListener('keydown', manejarAccionBitacora); // Para el Enter en el input
+        
+        // --- Listeners para el Modal de Información ---
+        infoModalCloseBtn.addEventListener('click', hideInfoModal);
+
+    });
+</script>
+</body>
+</html>
+
